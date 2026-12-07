@@ -647,7 +647,9 @@ function Win:show()
     tween(ui.dim, { BackgroundTransparency = 0.5 }, 0.25, Enum.EasingStyle.Quad)
     tween(ui.cv, { GroupTransparency = 0 }, 0.22, Enum.EasingStyle.Quad)
     tween(ui.pop, { Scale = 1 }, 0.28)
-    tween(ui.shadow, { ImageTransparency = 0.55 }, 0.25, Enum.EasingStyle.Quad)
+    if ui.shadow then
+        tween(ui.shadow, { Transparency = 0.5 }, 0.25, Enum.EasingStyle.Quad)
+    end
     if self.blur then
         tween(self.blur, { Size = 14 }, 0.3, Enum.EasingStyle.Quad)
     end
@@ -672,7 +674,9 @@ function Win:_hide()
     tween(ui.dim, { BackgroundTransparency = 1 }, 0.25, Enum.EasingStyle.Quad)
     tween(ui.cv, { GroupTransparency = 1 }, 0.2, Enum.EasingStyle.Quad)
     tween(ui.pop, { Scale = 0.96 }, 0.22)
-    tween(ui.shadow, { ImageTransparency = 1 }, 0.2, Enum.EasingStyle.Quad)
+    if ui.shadow then
+        tween(ui.shadow, { Transparency = 1 }, 0.2, Enum.EasingStyle.Quad)
+    end
     if self.blur then
         tween(self.blur, { Size = 0 }, 0.25, Enum.EasingStyle.Quad)
     end
@@ -960,17 +964,23 @@ function Lib:window(opts)
     local fit = New("UIScale", { Parent = holder })
     ui.holder = holder
 
-    ui.shadow = New("ImageLabel", {
-        Image = "rbxassetid://1316045217",
-        ImageColor3 = BLACK,
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(10, 10, 118, 118),
-        Position = offset(-24, -20),
-        Size = udim2(1, 48, 1, 56),
+    local shadowHost = New("Frame", {
+        Size = scale(1, 1),
         ZIndex = 0,
         Parent = holder,
     })
+    corner(shadowHost, 10)
+    local madeShadow, shadow = pcall(Instance.new, "UIShadow")
+    if madeShadow and shadow then
+        shadow.Color = BLACK
+        shadow.Transparency = 1
+        shadow.BlurRadius = udim(0, 26)
+        shadow.Offset = offset(0, 6)
+        shadow.Spread = offset(2, 2)
+        shadow.ShowBehindParent = false
+        shadow.Parent = shadowHost
+        ui.shadow = shadow
+    end
 
     local cv = New("CanvasGroup", {
         AnchorPoint = vec2(0.5, 0.5),
